@@ -23,6 +23,7 @@
   --bg:#EFEFEF; --surface:#FBFBFB; --ink:#1F1F1F; --muted:#5E5E5E; --line:#D4D4D4;
   --accent:#333333; --accent-ink:#FFFFFF; --accent-soft:#E2E2E2;
   --yarn:#666666; --yarn-soft:#E6E6E6; --danger:#111111;
+  --sky-on-accent:#7DD3FC; --sky:#0284C7;
   --f-num:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --f-body:"IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
 }
@@ -30,11 +31,13 @@
   --bg:#151515; --surface:#1E1E1E; --ink:#E8E8E8; --muted:#A0A0A0; --line:#333333;
   --accent:#D6D6D6; --accent-ink:#141414; --accent-soft:#2E2E2E;
   --yarn:#B0B0B0; --yarn-soft:#2A2A2A; --danger:#EEEEEE; color-scheme:dark;
+  --sky-on-accent:#0369A1; --sky:#7DD3FC;
 }}
 :root[data-theme="dark"]{
   --bg:#151515; --surface:#1E1E1E; --ink:#E8E8E8; --muted:#A0A0A0; --line:#333333;
   --accent:#D6D6D6; --accent-ink:#141414; --accent-soft:#2E2E2E;
   --yarn:#B0B0B0; --yarn-soft:#2A2A2A; --danger:#EEEEEE; color-scheme:dark;
+  --sky-on-accent:#0369A1; --sky:#7DD3FC;
 }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
@@ -83,6 +86,11 @@ h1{font-size:18px;font-weight:600;margin:0;text-wrap:balance}
 .dots i{width:12px;height:12px;border-radius:3px;border:1.5px solid var(--yarn)}
 .dots i.on{background:var(--yarn)}
 .repeat .rtxt{font-size:13px;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* 무늬 반복 단수를 막 채웠을 때: 단수 숫자와 무늬 표시를 하늘색으로 */
+.tap.repdone .num,.tap.repdone .unit{color:var(--sky-on-accent);opacity:1}
+.repeat.repdone .rtxt{color:var(--sky);font-weight:600}
+.repeat.repdone .dots i{border-color:var(--sky)}
+.repeat.repdone .dots i.on{background:var(--sky)}
 .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .confirm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;padding:10px 12px;border:1px solid var(--danger);border-radius:12px}
 .confirm span{flex:1;min-width:140px}
@@ -417,13 +425,17 @@ kbd{font-family:var(--f-num);font-size:11px;border:1px solid var(--line);border-
       $("pleft").textContent=done?(p.row>p.target?"목표보다 "+(p.row-p.target)+"단 더 떴어요":"목표 단수 완료"):(p.target-p.row)+"단 남음";
     }else $("progress").hidden=true;
 
+    const repDone=p.repeat>0&&p.row>0&&p.row%p.repeat===0;
+    $("tap").classList.toggle("repdone",repDone);
+    $("repeat").classList.toggle("repdone",repDone);
     if(p.repeat>0){
       $("repeat").hidden=false;
-      const inR=p.row%p.repeat,full=Math.floor(p.row/p.repeat);
+      const full=Math.floor(p.row/p.repeat);
+      const inR=repDone?p.repeat:p.row%p.repeat;
       const dots=$("dots");dots.textContent="";
       const n=Math.min(p.repeat,40);
       for(let i=0;i<n;i++){const d=document.createElement("i");if(i<inR)d.className="on";dots.appendChild(d)}
-      $("rtxt").textContent="무늬 "+(full+1)+"회째 · "+inR+"/"+p.repeat+"단";
+      $("rtxt").textContent=repDone?"무늬 "+full+"회 완성 · "+p.repeat+"/"+p.repeat+"단":"무늬 "+(full+1)+"회째 · "+inR+"/"+p.repeat+"단";
     }else $("repeat").hidden=true;
 
     $("sNum").textContent=p.stitch;
